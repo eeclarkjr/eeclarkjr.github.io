@@ -1,3 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Tesla authorization complete</title></head>
-<body><p>Tesla authorization finished. You can close this page.</p></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Tesla authorization</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;margin:2em;text-align:center}
+#code{font-family:ui-monospace,Menlo,monospace;font-size:1.6em;word-break:break-all;padding:.6em;border:2px solid #333;border-radius:8px;margin:1em 0;user-select:all;-webkit-user-select:all}
+button{font-size:1.3em;padding:.6em 1.4em}
+</style></head>
+<body>
+<h1>Tesla authorization finished</h1>
+<p>Copy this code and send it to Kaylee:</p>
+<div id="code">(no code found)</div>
+<button id="copy" type="button">Copy code</button>
+<p id="msg"></p>
+<script>
+(function(){
+  var p = new URLSearchParams(window.location.search);
+  var code = p.get("code") || "";
+  var err = p.get("error");
+  var el = document.getElementById("code");
+  if (code) { el.textContent = code; } else if (err) { el.textContent = "Error: " + err; }
+  document.getElementById("copy").addEventListener("click", function(){
+    var msg = document.getElementById("msg");
+    function fallback(){ var r=document.createRange(); r.selectNodeContents(el); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); try{ document.execCommand("copy"); msg.textContent="Copied."; }catch(e){ msg.textContent="Select the code and copy it."; } }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(el.textContent).then(function(){ msg.textContent="Copied."; }, fallback); } else { fallback(); }
+  });
+})();
+</script>
+</body></html>
